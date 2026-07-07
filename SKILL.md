@@ -1,6 +1,6 @@
 ---
 name: html-publish
-description: Create, publish, manage, or remove shareable hosted standalone HTML documents through the Hosted HTML Renderer API. Use when the user asks to create an HTML doc/report/page and share it as a link, publish generated HTML, update hosted render metadata, delete/unpublish a previous hosted render, or produce a document intended for browser viewing instead of a local file.
+description: Create, publish, find, list, inspect, manage, update, or remove shareable hosted standalone HTML documents through the Hosted HTML Renderer API. Use when the user asks to create an HTML doc/report/page and share it as a link, publish generated HTML, find already-published docs/renders, delete/unpublish a previous render by exact URL/id or by a vague description such as "the smoke test" or "old docs", update hosted render metadata, or produce a document intended for browser viewing instead of a local file.
 ---
 
 # HTML Publish
@@ -35,9 +35,19 @@ Optional flags:
 
 The service may reject `--allow-scripts` or other actions if the configured token lacks permission. Report 401/403 responses directly.
 
+## List and Find Workflow
+
+When the user refers to an already-published document without an exact render URL or id, list renders through the admin API and match by title, metadata, or URL:
+
+```bash
+node -e 'const e=process.env.HTML_RENDERER_ENDPOINT.replace(/\/+$/,""); const t=process.env.HTML_RENDERER_TOKEN; fetch(`${e}/api/admin/renders`, {headers:{authorization:`Bearer ${t}`}}).then(async r => { const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error || `list failed with ${r.status}`); console.log(JSON.stringify(d.renders, null, 2)); })'
+```
+
+If exactly one render clearly matches the user's request, act on it. If multiple renders match, ask which one to use.
+
 ## Delete Workflow
 
-Only delete a hosted render when the user explicitly asks to delete, remove, unpublish, or replace a specific existing render URL or id. Never delete unrelated renders as cleanup.
+Only delete a hosted render when the user explicitly asks to delete, remove, unpublish, or replace an existing render. Accept either a specific render URL/id or a clear match found through the list workflow. Never delete unrelated renders as cleanup.
 
 Run from the skill directory:
 

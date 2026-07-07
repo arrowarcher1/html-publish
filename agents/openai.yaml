@@ -1,4 +1,4 @@
 interface:
   display_name: "HTML Publish"
-  short_description: "Publish shareable hosted HTML docs"
-  default_prompt: "Use $html-publish to create a polished standalone HTML document and publish it as a shareable link."
+  short_description: "Publish and manage hosted HTML docs"
+  default_prompt: "Use $html-publish to create, find, publish, update, or remove hosted standalone HTML documents."
